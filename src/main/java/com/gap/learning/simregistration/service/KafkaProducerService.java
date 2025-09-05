@@ -1,11 +1,13 @@
-package com.ecommerceapi.ecommerceapi.service;
+package com.gap.learning.simregistration.service;
 
-import com.ecommerceapi.ecommerceapi.document.Delivery;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gap.learning.simregistration.response.SimRegistrationMessage;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.header.Header;
 import org.apache.kafka.common.header.internals.RecordHeader;
+import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
@@ -13,10 +15,11 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
 
 @Service
 public class KafkaProducerService {
+
+    Logger logger = org.slf4j.LoggerFactory.getLogger(KafkaProducerService.class);
 
     @Value("${spring.kafka.topic}")
     private String kafkaTopic;
@@ -30,34 +33,25 @@ public class KafkaProducerService {
         this.kafkaTemplate = kafkaTemplate;
     }
 
-    /**
-     * case 1: This method is only to send the Text Message to Kafka Topic
-     **/
-    public void sendTextMessage(String message) {
-        kafkaTemplate.send(kafkaTopic, message);
-    }
+    public CompletableFuture<SendResult<String, String>> sendResultAsync(SimRegistrationMessage message) throws JsonProcessingException {
+        String key = message.getApplicationId();
+        String value  = objectMapper.writeValueAsString(message);
 
-
-    /**
-     * case 3: This method is to send the Object Message to Kafka Topic with Header
-     **/
-    public CompletableFuture<SendResult<String, String>> sendResultAsync(Delivery delivery) throws JsonProcessingException, ExecutionException, InterruptedException {
-        String key  = delivery.getId();
-        String value = objectMapper.writeValueAsString(delivery);
-
-        Header headers = new RecordHeader("delivery-topic", "delivery-topic".getBytes());
+        Header headers = new RecordHeader("sim-topic", "sim-topic".getBytes());
         List<Header> headerList = List.of(headers);
-        var record =  new ProducerRecord<>(kafkaTopic, null, key, value, headerList);
 
-        return kafkaTemplate.send(record);
-    }
+        ProducerRecord<String, String> producerRecord = new ProducerRecord<>(kafkaTopic, null, key, value, headerList);
 
-    private void handleSuccess(String key, String value, SendResult<String, String> sendresult) {
-        System.out.println("Message sent successfully for the key : " + key + " and the value is : " + value + " and the partition is : " + sendresult.getRecordMetadata().partition());
-    }
+        CompletableFuture<SendResult<String, String>>  future = kafkaTemplate.send(producerRecord);
 
-    private void handleFailure(Throwable ex) {
-        System.out.println("Error while sending kafka message to topic " + ex.getMessage());
+        return future.whenComplete((record, throwable) -> {
+            if (throwable != null) {
+                logger.debug("Message delivery unsuccessful  = {}", record);
+            } else {
+                logger.debug("Successful record = {}", record.getProducerRecord().key());
+                logger.debug("Message sent to partition = {}", record.getProducerRecord().partition());
+            }
+        });
     }
 
 }

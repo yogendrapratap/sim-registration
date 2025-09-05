@@ -1,6 +1,7 @@
-package com.gap.learning.simregistration;
+package com.gap.learning.simregistration.response;
 
 import java.time.Instant;
+import java.time.LocalDate;
 
 public class SimRegistrationResponse {
     private String applicationId;
@@ -12,27 +13,95 @@ public class SimRegistrationResponse {
     private String vendor;
     private String phonenumber;
     private String msisdn;
-    private Instant createdDate;
+    private LocalDate createdDate;
 
-    // Getters and setters
-    public String getApplicationId() { return applicationId; }
-    public void setApplicationId(String applicationId) { this.applicationId = applicationId; }
-    public String getUserName() { return userName; }
-    public void setUserName(String userName) { this.userName = userName; }
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-    public String getAadharNo() { return aadharNo; }
-    public void setAadharNo(String aadharNo) { this.aadharNo = aadharNo; }
-    public String getAddress() { return address; }
-    public void setAddress(String address) { this.address = address; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-    public String getVendor() { return vendor; }
-    public void setVendor(String vendor) { this.vendor = vendor; }
-    public String getPhonenumber() { return phonenumber; }
-    public void setPhonenumber(String phonenumber) { this.phonenumber = phonenumber; }
-    public String getMsisdn() { return msisdn; }
-    public void setMsisdn(String msisdn) { this.msisdn = msisdn; }
-    public Instant getCreatedDate() { return createdDate; }
-    public void setCreatedDate(Instant createdDate) { this.createdDate = createdDate; }
+    public String getApplicationId() {
+        return applicationId;
+    }
+
+    public SimRegistrationResponse setApplicationId(String applicationId) {
+        this.applicationId = applicationId;
+        return this;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public SimRegistrationResponse setUserName(String userName) {
+        this.userName = userName;
+        return this;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public SimRegistrationResponse setEmail(String email) {
+        this.email = email;
+        return this;
+    }
+
+    public String getAadharNo() {
+        return aadharNo;
+    }
+
+    public SimRegistrationResponse setAadharNo(String aadharNo) {
+        this.aadharNo = aadharNo;
+        return this;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public SimRegistrationResponse setAddress(String address) {
+        this.address = address;
+        return this;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public SimRegistrationResponse setStatus(String status) {
+        this.status = status;
+        return this;
+    }
+
+    public String getVendor() {
+        return vendor;
+    }
+
+    public SimRegistrationResponse setVendor(String vendor) {
+        this.vendor = vendor;
+        return this;
+    }
+
+    public String getPhonenumber() {
+        return phonenumber;
+    }
+
+    public SimRegistrationResponse setPhonenumber(String phonenumber) {
+        this.phonenumber = phonenumber;
+        return this;
+    }
+
+    public String getMsisdn() {
+        return msisdn;
+    }
+
+    public SimRegistrationResponse setMsisdn(String msisdn) {
+        this.msisdn = msisdn;
+        return this;
+    }
+
+    public LocalDate getCreatedDate() {
+        return createdDate;
+    }
+
+    public SimRegistrationResponse setCreatedDate(LocalDate createdDate) {
+        this.createdDate = createdDate;
+        return this;
+    }
 }

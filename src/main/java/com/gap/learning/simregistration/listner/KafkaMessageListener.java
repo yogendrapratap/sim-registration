@@ -1,10 +1,13 @@
-package com.gap.learning.deliveryservice.listner;
+package com.gap.learning.simregistration.listner;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.gap.learning.deliveryservice.document.Delivery;
-import com.gap.learning.deliveryservice.service.DeliveryService;
+import com.gap.learning.simregistration.document.SimRegistration;
+import com.gap.learning.simregistration.response.SimRegistrationMessage;
+import com.gap.learning.simregistration.service.SimCardService;
+import com.gap.learning.simregistration.service.SimRegistrationService;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
@@ -16,7 +19,10 @@ public class KafkaMessageListener {
     private ObjectMapper objectMapper;
 
     @Autowired
-    private DeliveryService deliveryService;
+    private SimCardService simCardService;
+
+    @Autowired
+    private SimRegistrationService simRegistrationService;
 
    @KafkaListener(topics = "${spring.kafka.topic}", groupId = "${consumer.group-id}")
    public void onMessage(ConsumerRecord<String, String> consumerRecord) throws JsonProcessingException {
@@ -26,9 +32,13 @@ public class KafkaMessageListener {
 
        consumerRecord.headers().forEach(header -> System.out.println("Header Key: " + header.key() + " Header Value: " + header.value()));
 
-       Delivery delivery = objectMapper.readValue(consumerRecord.value(), Delivery.class);
+       SimRegistrationMessage simRegistrationMessage = objectMapper.readValue(consumerRecord.value(), SimRegistrationMessage.class);
 
-       deliveryService.saveDelivery(delivery);
+       SimRegistration simRegistration = new SimRegistration();
+       BeanUtils.copyProperties(simRegistrationMessage, simRegistration);
+
+       simRegistration.setStatus("ALLOCATED");
+       simRegistrationService.save(simRegistration);
 
     }
 }
